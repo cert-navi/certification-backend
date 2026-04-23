@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QualificationType {
+  national_technical
+  national_professional
+  private
+  accredited_private
+}
+
+enum DifficultyLevel {
+  introductory
+  intermediate
+  advanced
+}
+
+model Certification {
+  id                String            @id @default(uuid())
+  canonicalCode     String?           @unique
+  qualificationType QualificationType
+  fieldCode         String?
+  fieldName         String?
+  nameKo            String
+  issuerName        String?
+  difficulty        DifficultyLevel   @default(intermediate)
+  description       String?
+  passingCriteria   String?
+  officialApplyUrl  String?
+  officialDetailUrl String?
+  isActive          Boolean           @default(true)
+  lastSyncedAt      DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
