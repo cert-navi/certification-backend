@@ -7,13 +7,13 @@ export class CertificationsController {
   constructor(private readonly certificationsService: CertificationsService) {}
 
   @Get()
-  findAll(@Query() query: SearchCertificationsDto) {
+  async findAll(@Query() query: SearchCertificationsDto) {
     return this.certificationsService.findAll(query);
   }
 
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    const item = this.certificationsService.findOne(id);
+  async findOne(@Param("id") id: string) {
+    const item = await this.certificationsService.findOne(id);
 
     if (!item) {
       throw new NotFoundException({

@@ -20,15 +20,39 @@ enum DifficultyLevel {
   advanced
 }
 
+enum SourceFreshness {
+  live
+  batch
+  cached
+}
+
+enum ScheduleStatus {
+  scheduled
+  application_open
+  closed
+  completed
+  postponed
+  canceled
+}
+
+enum ExternalLinkType {
+  official_apply
+  official_detail
+  help
+  institution
+}
+
 model Certification {
   id                String            @id @default(uuid())
   canonicalCode     String?           @unique
   qualificationType QualificationType
+  qualificationTypeLabel String
   fieldCode         String?
   fieldName         String?
   nameKo            String
   issuerName        String?
   difficulty        DifficultyLevel   @default(intermediate)
+  difficultyLabel   String?
   description       String?
   passingCriteria   String?
   officialApplyUrl  String?
@@ -37,4 +61,101 @@ model Certification {
   lastSyncedAt      DateTime?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
+
+  schedules         CertificationSchedule[]
+  subjects          CertificationSubject[]
+  requirements      CertificationRequirement[]
+  fees              CertificationFee[]
+  sources           CertificationSource[]
+  externalLinks     CertificationExternalLink[]
+  recommendationHints CertificationRecommendationHint[]
+}
+
+model CertificationSchedule {
+  id                String            @id @default(uuid())
+  certificationId   String
+  roundLabel        String
+  applicationStartAt DateTime?
+  applicationEndAt  DateTime?
+  examStartAt       DateTime?
+  resultAnnounceAt  DateTime?
+  status            ScheduleStatus    @default(scheduled)
+  statusLabel       String
+  sortOrder         Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationSubject {
+  id                String            @id @default(uuid())
+  certificationId   String
+  name              String
+  sortOrder         Int               @default(0)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationRequirement {
+  id                String            @id @default(uuid())
+  certificationId   String
+  label             String
+  sortOrder         Int               @default(0)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationFee {
+  id                String            @id @default(uuid())
+  certificationId   String
+  label             String
+  amount            Int
+  currency          String            @default("KRW")
+  sortOrder         Int               @default(0)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationSource {
+  id                String            @id @default(uuid())
+  certificationId   String
+  sourceCode        String
+  sourceName        String
+  freshness         SourceFreshness   @default(batch)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationExternalLink {
+  id                String            @id @default(uuid())
+  certificationId   String
+  type              ExternalLinkType
+  url               String
+  sortOrder         Int               @default(0)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+}
+
+model CertificationRecommendationHint {
+  id                String            @id @default(uuid())
+  certificationId   String
+  label             String
+  sortOrder         Int               @default(0)
+
+  certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
 }

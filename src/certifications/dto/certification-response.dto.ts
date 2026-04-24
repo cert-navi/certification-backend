@@ -14,9 +14,11 @@ export interface CertificationSummaryDto {
     | "national_professional"
     | "private"
     | "accredited_private";
+  qualificationTypeLabel: string;
   field?: string;
   issuer?: string;
   difficulty?: "introductory" | "intermediate" | "advanced";
+  difficultyLabel?: string;
   officialApplyUrl?: string;
   nextSchedule?: ScheduleSummaryDto;
   isBookmarked?: boolean;
@@ -42,4 +44,16 @@ export interface CertificationDetailDto extends CertificationSummaryDto {
     url: string;
   }>;
   recommendationHints: string[];
+  officialDetailUrl?: string;
+  lastSyncedAt?: string;
+  schedules: Array<{
+    id: string;
+    roundLabel: string;
+    applicationStartAt?: string;
+    applicationEndAt?: string;
+    examStartAt?: string;
+    resultAnnounceAt?: string;
+    status: "scheduled" | "application_open" | "closed" | "completed" | "postponed" | "canceled";
+    statusLabel: string;
+  }>;
 }
