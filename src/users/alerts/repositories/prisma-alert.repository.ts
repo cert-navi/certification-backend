@@ -72,6 +72,20 @@ export class PrismaAlertRepository implements AlertRepository {
       update: {}
     });
 
+    const existing = await this.prisma.userAlert.findFirst({
+      where: {
+        userId,
+        certificationId: dto.certificationId,
+        alertType: dto.alertType,
+        channel: dto.channel
+      },
+      include: { certification: true }
+    });
+
+    if (existing) {
+      return this.toAlertDto(existing);
+    }
+
     const item = await this.prisma.userAlert.create({
       data: {
         userId,

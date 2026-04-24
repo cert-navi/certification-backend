@@ -37,6 +37,14 @@ JWT_EXPIRES_IN=1d
 
 PostgreSQL에 `certification_navigator` 데이터베이스가 준비되어 있어야 합니다.
 
+데이터베이스가 없다면 먼저 생성합니다.
+
+```powershell
+createdb certification_navigator
+```
+
+`createdb`를 사용할 수 없는 환경이면 pgAdmin, DBeaver, Docker PostgreSQL 콘솔 등에서 `certification_navigator` 데이터베이스를 생성한 뒤 `DATABASE_URL`을 맞춥니다.
+
 ```powershell
 corepack prepare pnpm@8.15.9 --activate
 corepack pnpm install
@@ -47,6 +55,12 @@ corepack pnpm start:dev
 ```
 
 기본 서버 주소는 `http://localhost:4000`이고 API prefix는 `/api/v1`입니다.
+
+포트 4000이 이미 사용 중이면 기존 BE dev 서버를 종료하거나 실행 중인 프로세스를 확인합니다.
+
+```powershell
+netstat -ano | Select-String ':4000'
+```
 
 ## 검증 명령
 
@@ -90,3 +104,59 @@ GET  /api/v1/users/me/roadmaps
 ## MVP 시연용 데이터
 
 seed는 자격증, demo user, 북마크, 알림, 프로필, 로드맵 샘플을 생성합니다. `CERTIFICATION_DATA_SOURCE=prisma`일 때 certifications API는 PostgreSQL/Prisma 데이터를 사용합니다.
+
+## 자주 발생하는 문제
+
+### pnpm install 문제
+
+npm과 pnpm을 섞지 않습니다. `package-lock.json`이 생겼다면 삭제하고 pnpm을 다시 준비합니다.
+
+```powershell
+corepack prepare pnpm@8.15.9 --activate
+corepack pnpm install
+```
+
+### Prisma generate 파일 잠김
+
+Windows에서 BE dev 서버가 켜진 상태로 `prisma generate`를 실행하면 Prisma Client 파일이 잠길 수 있습니다. 먼저 BE dev 서버를 종료한 뒤 다시 실행합니다.
+
+```powershell
+corepack pnpm prisma:generate
+```
+
+### migrate/seed 전제
+
+`DATABASE_URL`의 DB가 실제로 존재해야 합니다. migration 후 seed를 실행하면 demo 계정과 MVP 샘플 데이터가 준비됩니다.
+
+### 4000 포트 충돌
+
+```powershell
+netstat -ano | Select-String ':4000'
+```
+
+필요하면 해당 프로세스를 종료하거나 `.env`의 `PORT`를 변경합니다. FE의 `NEXT_PUBLIC_API_BASE_URL`도 같은 포트로 맞춰야 합니다.
+
+## 배포 준비 환경변수
+
+BE 배포 환경에는 아래 값이 필요합니다.
+
+```env
+DATABASE_URL="postgresql://..."
+JWT_SECRET="production-secret"
+JWT_EXPIRES_IN=1d
+CERTIFICATION_DATA_SOURCE=prisma
+DEV_AUTH_BYPASS=false
+DEV_CURRENT_USER_ID=demo-user
+```
+
+배포 환경에서는 `DEV_AUTH_BYPASS=false`를 사용하고, 실제 `JWT_SECRET`은 저장소에 커밋하지 않습니다.
+
+## 배포 전 체크리스트
+
+- `package-lock.json` 없이 `pnpm-lock.yaml`만 유지
+- `node_modules`, `dist`, `.env` 커밋 금지
+- 실제 비밀번호나 운영 `JWT_SECRET` 커밋 금지
+- `corepack pnpm prisma:generate` 통과
+- `corepack pnpm prisma:migrate` 통과
+- `corepack pnpm seed` 통과
+- `corepack pnpm build` 통과
