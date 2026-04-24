@@ -224,6 +224,7 @@ model UserAlert {
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, certificationId, alertType, channel])
   @@index([userId])
   @@index([certificationId])
 }
