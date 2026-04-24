@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { certificationDetailsFixture } from "../src/fixtures/certifications.fixture";
 
 const prisma = new PrismaClient();
+const DEMO_USER_ID = "demo-user";
 
 function parseDate(value?: string) {
   return value ? new Date(value) : null;
@@ -152,7 +153,42 @@ async function seedCertification() {
   }
 }
 
-seedCertification()
+async function seedDemoUser() {
+  await prisma.user.upsert({
+    where: { id: DEMO_USER_ID },
+    create: {
+      id: DEMO_USER_ID,
+      email: "demo@certnavi.kr",
+      name: "데모 사용자"
+    },
+    update: {
+      email: "demo@certnavi.kr",
+      name: "데모 사용자"
+    }
+  });
+
+  await prisma.userBookmark.upsert({
+    where: {
+      userId_certificationId: {
+        userId: DEMO_USER_ID,
+        certificationId: "electrical-engineer"
+      }
+    },
+    create: {
+      id: "bookmark-demo-electrical-engineer",
+      userId: DEMO_USER_ID,
+      certificationId: "electrical-engineer"
+    },
+    update: {}
+  });
+}
+
+async function main() {
+  await seedCertification();
+  await seedDemoUser();
+}
+
+main()
   .then(async () => {
     await prisma.$disconnect();
   })
