@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AuthenticatedUser } from "../../auth/auth.types";
 import { CurrentUserService } from "../current-user.service";
 import { CreateAlertDto } from "./dto/create-alert.dto";
 import { UpdateAlertDto } from "./dto/update-alert.dto";
@@ -12,19 +13,19 @@ export class AlertsService {
     private readonly alertRepository: AlertRepository
   ) {}
 
-  findAll() {
-    return this.alertRepository.findAll(this.currentUserService.getCurrentUserId());
+  findAll(user?: AuthenticatedUser) {
+    return this.alertRepository.findAll(this.currentUserService.getCurrentUserId(user));
   }
 
-  create(dto: CreateAlertDto) {
-    return this.alertRepository.create(this.currentUserService.getCurrentUserId(), dto);
+  create(dto: CreateAlertDto, user?: AuthenticatedUser) {
+    return this.alertRepository.create(this.currentUserService.getCurrentUserId(user), dto);
   }
 
-  update(alertId: string, dto: UpdateAlertDto) {
-    return this.alertRepository.update(this.currentUserService.getCurrentUserId(), alertId, dto);
+  update(alertId: string, dto: UpdateAlertDto, user?: AuthenticatedUser) {
+    return this.alertRepository.update(this.currentUserService.getCurrentUserId(user), alertId, dto);
   }
 
-  delete(alertId: string) {
-    return this.alertRepository.delete(this.currentUserService.getCurrentUserId(), alertId);
+  delete(alertId: string, user?: AuthenticatedUser) {
+    return this.alertRepository.delete(this.currentUserService.getCurrentUserId(user), alertId);
   }
 }

@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AuthModule } from "../auth/auth.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { CurrentUserService } from "./current-user.service";
 import { AlertsController } from "./alerts/alerts.controller";
@@ -15,7 +16,7 @@ import { PROFILE_REPOSITORY } from "./profile/repositories/profile.repository";
 import { PrismaProfileRepository } from "./profile/repositories/prisma-profile.repository";
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule],
   controllers: [BookmarksController, AlertsController, ProfileController],
   providers: [
     CurrentUserService,

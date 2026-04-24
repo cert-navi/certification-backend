@@ -8,6 +8,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: [/^http:\/\/localhost:\d+$/],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
   });
   app.setGlobalPrefix("api/v1");

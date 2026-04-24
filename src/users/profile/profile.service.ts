@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AuthenticatedUser } from "../../auth/auth.types";
 import { CurrentUserService } from "../current-user.service";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
 import { PROFILE_REPOSITORY, ProfileRepository } from "./repositories/profile.repository";
@@ -11,11 +12,11 @@ export class ProfileService {
     private readonly profileRepository: ProfileRepository
   ) {}
 
-  findOne() {
-    return this.profileRepository.findOne(this.currentUserService.getCurrentUserId());
+  findOne(user?: AuthenticatedUser) {
+    return this.profileRepository.findOne(this.currentUserService.getCurrentUserId(user));
   }
 
-  update(dto: UpdateProfileDto) {
-    return this.profileRepository.update(this.currentUserService.getCurrentUserId(), dto);
+  update(dto: UpdateProfileDto, user?: AuthenticatedUser) {
+    return this.profileRepository.update(this.currentUserService.getCurrentUserId(user), dto);
   }
 }

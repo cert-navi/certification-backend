@@ -183,7 +183,9 @@ model CertificationRecommendationHint {
 model User {
   id        String         @id
   email     String?        @unique
+  passwordHash String?
   name      String?
+  displayName String?
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 

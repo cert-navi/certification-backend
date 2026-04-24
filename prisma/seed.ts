@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import * as bcrypt from "bcryptjs";
 import { certificationDetailsFixture } from "../src/fixtures/certifications.fixture";
 
 const prisma = new PrismaClient();
@@ -154,16 +155,22 @@ async function seedCertification() {
 }
 
 async function seedDemoUser() {
+  const passwordHash = await bcrypt.hash("demo1234!", 10);
+
   await prisma.user.upsert({
     where: { id: DEMO_USER_ID },
     create: {
       id: DEMO_USER_ID,
       email: "demo@certnavi.kr",
-      name: "데모 사용자"
+      name: "데모 사용자",
+      displayName: "데모 사용자",
+      passwordHash
     },
     update: {
       email: "demo@certnavi.kr",
-      name: "데모 사용자"
+      name: "데모 사용자",
+      displayName: "데모 사용자",
+      passwordHash
     }
   });
 

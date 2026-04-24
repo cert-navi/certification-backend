@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AuthenticatedUser } from "../../auth/auth.types";
 import { CurrentUserService } from "../current-user.service";
 import { DeletedBookmarkDto } from "./dto/bookmark-response.dto";
 import { CreateBookmarkDto } from "./dto/create-bookmark.dto";
@@ -12,17 +13,17 @@ export class BookmarksService {
     private readonly bookmarkRepository: BookmarkRepository
   ) {}
 
-  findAll() {
-    return this.bookmarkRepository.findAll(this.currentUserService.getCurrentUserId());
+  findAll(user?: AuthenticatedUser) {
+    return this.bookmarkRepository.findAll(this.currentUserService.getCurrentUserId(user));
   }
 
-  create(dto: CreateBookmarkDto) {
-    return this.bookmarkRepository.create(this.currentUserService.getCurrentUserId(), dto.certificationId);
+  create(dto: CreateBookmarkDto, user?: AuthenticatedUser) {
+    return this.bookmarkRepository.create(this.currentUserService.getCurrentUserId(user), dto.certificationId);
   }
 
-  async delete(certificationId: string): Promise<DeletedBookmarkDto> {
+  async delete(certificationId: string, user?: AuthenticatedUser): Promise<DeletedBookmarkDto> {
     const deleted = await this.bookmarkRepository.delete(
-      this.currentUserService.getCurrentUserId(),
+      this.currentUserService.getCurrentUserId(user),
       certificationId
     );
 
