@@ -255,6 +255,43 @@ async function seedDemoUser() {
       webPushEnabled: true
     }
   });
+
+  await prisma.userRoadmap.deleteMany({ where: { userId: DEMO_USER_ID } });
+  await prisma.userRoadmap.create({
+    data: {
+      id: "roadmap-demo-electrical-career",
+      userId: DEMO_USER_ID,
+      title: "전기설비 엔지니어 로드맵",
+      summary: "전기기사로 핵심 역량을 확보한 뒤 전기공사기사와 소방설비기사로 실무 확장성을 높이는 경로입니다.",
+      major: "전기공학",
+      targetJob: "전기설비 엔지니어",
+      experienceLevel: "student",
+      availablePeriod: "6개월",
+      notes: "공기업 전기직과 현장 실무 확장 가능성을 함께 고려",
+      steps: {
+        create: [
+          {
+            position: 1,
+            title: "전기기사",
+            description: "전기 직무의 핵심 자격으로 채용과 실무 양쪽에서 활용도가 높습니다.",
+            expectedPeriod: "12주",
+            certificationNames: ["전기기사"],
+            reasons: ["전공 적합도가 높고 공기업 전기직 준비와 연결됩니다."],
+            warnings: ["응시자격과 필기 과목 범위를 먼저 확인하세요."]
+          },
+          {
+            position: 2,
+            title: "전기공사기사",
+            description: "전기 설비 시공과 공사 관리 영역으로 확장하는 보조 자격입니다.",
+            expectedPeriod: "8주",
+            certificationNames: ["전기공사기사"],
+            reasons: ["전기기사 이후 학습 내용이 이어져 준비 효율이 좋습니다."],
+            warnings: ["실기 일정과 접수 마감일을 별도로 관리하세요."]
+          }
+        ]
+      }
+    }
+  });
 }
 
 async function main() {

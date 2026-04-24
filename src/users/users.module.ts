@@ -14,18 +14,24 @@ import { ProfileController } from "./profile/profile.controller";
 import { ProfileService } from "./profile/profile.service";
 import { PROFILE_REPOSITORY } from "./profile/repositories/profile.repository";
 import { PrismaProfileRepository } from "./profile/repositories/prisma-profile.repository";
+import { RoadmapsController } from "./roadmaps/roadmaps.controller";
+import { RoadmapsService } from "./roadmaps/roadmaps.service";
+import { PrismaRoadmapRepository } from "./roadmaps/repositories/prisma-roadmap.repository";
+import { ROADMAP_REPOSITORY } from "./roadmaps/repositories/roadmap.repository";
 
 @Module({
   imports: [PrismaModule, AuthModule],
-  controllers: [BookmarksController, AlertsController, ProfileController],
+  controllers: [BookmarksController, AlertsController, ProfileController, RoadmapsController],
   providers: [
     CurrentUserService,
     BookmarksService,
     AlertsService,
     ProfileService,
+    RoadmapsService,
     PrismaBookmarkRepository,
     PrismaAlertRepository,
     PrismaProfileRepository,
+    PrismaRoadmapRepository,
     {
       provide: BOOKMARK_REPOSITORY,
       useExisting: PrismaBookmarkRepository
@@ -37,6 +43,10 @@ import { PrismaProfileRepository } from "./profile/repositories/prisma-profile.r
     {
       provide: PROFILE_REPOSITORY,
       useExisting: PrismaProfileRepository
+    },
+    {
+      provide: ROADMAP_REPOSITORY,
+      useExisting: PrismaRoadmapRepository
     }
   ]
 })

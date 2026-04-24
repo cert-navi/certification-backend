@@ -192,6 +192,7 @@ model User {
   bookmarks UserBookmark[]
   alerts    UserAlert[]
   profile   UserProfile?
+  roadmaps  UserRoadmap[]
 }
 
 model UserBookmark {
@@ -239,4 +240,39 @@ model UserProfile {
   updatedAt       DateTime @updatedAt
 
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserRoadmap {
+  id              String            @id @default(uuid())
+  userId          String
+  title           String
+  summary         String
+  major           String?
+  targetJob       String?
+  experienceLevel String?
+  availablePeriod String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  steps           UserRoadmapStep[]
+
+  @@index([userId])
+}
+
+model UserRoadmapStep {
+  id                 String      @id @default(uuid())
+  roadmapId          String
+  position           Int
+  title              String
+  description        String?
+  expectedPeriod     String?
+  certificationNames String[]
+  reasons            String[]
+  warnings           String[]
+
+  roadmap            UserRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@index([roadmapId])
 }
