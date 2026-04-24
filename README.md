@@ -24,6 +24,7 @@ MVP DB 연동 기준 예시:
 ```env
 DATABASE_URL="postgresql://postgres:1111@localhost:5432/certification_navigator?schema=public"
 PORT=4000
+CORS_ORIGINS=http://localhost:3000
 CERTIFICATION_DATA_SOURCE=prisma
 DEV_CURRENT_USER_ID=demo-user
 DEV_AUTH_BYPASS=false
@@ -142,6 +143,7 @@ BE 배포 환경에는 아래 값이 필요합니다.
 
 ```env
 DATABASE_URL="postgresql://..."
+CORS_ORIGINS=https://your-frontend-domain.example.com
 JWT_SECRET="production-secret"
 JWT_EXPIRES_IN=1d
 CERTIFICATION_DATA_SOURCE=prisma
@@ -150,6 +152,8 @@ DEV_CURRENT_USER_ID=demo-user
 ```
 
 배포 환경에서는 `DEV_AUTH_BYPASS=false`를 사용하고, 실제 `JWT_SECRET`은 저장소에 커밋하지 않습니다.
+
+Render staging 배포 절차는 `docs/staging-deploy.md`를 참고합니다.
 
 ## 배포 전 체크리스트
 
