@@ -23,27 +23,13 @@ corepack pnpm start:dev
 
 기본 서버 주소는 `http://localhost:4000` 입니다.
 
-## 환경 변수
-
-`.env.example`을 참고해 `.env`를 준비합니다. 실제 `JWT_SECRET` 값은 커밋하지 않습니다.
-
-```env
-DATABASE_URL="postgresql://postgres:1111@localhost:5432/certification_navigator?schema=public"
-PORT=4000
-CERTIFICATION_DATA_SOURCE=prisma
-DEV_AUTH_BYPASS=true
-JWT_SECRET="replace-with-a-local-dev-secret"
-JWT_EXPIRES_IN=1d
-```
-
 ## 현재 포함 범위
 
 - `/api/v1/health`
 - `/api/v1/certifications`
 - `/api/v1/certifications/:id`
-- Prisma 기반 자격증 목록/상세 응답
-- 이메일/비밀번호 기반 MVP 인증
-- 로그인 사용자 기준 북마크/알림/프로필 API
+- fixture 기반 목록/상세 응답
+- Prisma를 나중에 붙이기 쉬운 모듈 구조
 
 ## 응답 규칙
 
