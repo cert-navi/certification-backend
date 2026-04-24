@@ -189,6 +189,7 @@ model User {
 
   bookmarks UserBookmark[]
   alerts    UserAlert[]
+  profile   UserProfile?
 }
 
 model UserBookmark {
@@ -222,4 +223,18 @@ model UserAlert {
 
   @@index([userId])
   @@index([certificationId])
+}
+
+model UserProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  major           String?
+  targetJob       String?
+  region          String?
+  alertEmail      String?
+  webPushEnabled  Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

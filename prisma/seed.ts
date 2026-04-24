@@ -229,6 +229,25 @@ async function seedDemoUser() {
       }
     });
   }
+
+  await prisma.userProfile.upsert({
+    where: { userId: DEMO_USER_ID },
+    create: {
+      userId: DEMO_USER_ID,
+      major: "전기공학",
+      targetJob: "전기설비 엔지니어",
+      region: "서울",
+      alertEmail: "demo@certnavi.kr",
+      webPushEnabled: true
+    },
+    update: {
+      major: "전기공학",
+      targetJob: "전기설비 엔지니어",
+      region: "서울",
+      alertEmail: "demo@certnavi.kr",
+      webPushEnabled: true
+    }
+  });
 }
 
 async function main() {
