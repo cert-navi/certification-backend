@@ -13,9 +13,12 @@
 ## 시작 방법
 
 ```bash
-pnpm install
-pnpm prisma:generate
-pnpm start:dev
+corepack prepare pnpm@8.15.9 --activate
+corepack pnpm install
+corepack pnpm prisma:generate
+corepack pnpm prisma:migrate
+corepack pnpm seed
+corepack pnpm start:dev
 ```
 
 기본 서버 주소는 `http://localhost:4000` 입니다.

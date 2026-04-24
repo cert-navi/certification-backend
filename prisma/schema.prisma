@@ -42,6 +42,24 @@ enum ExternalLinkType {
   institution
 }
 
+enum AlertType {
+  APPLICATION_OPEN
+  APPLICATION_CLOSE
+  EXAM_DATE
+  RESULT_ANNOUNCEMENT
+}
+
+enum AlertChannel {
+  WEB
+  EMAIL
+}
+
+enum LeadTimeUnit {
+  MINUTE
+  HOUR
+  DAY
+}
+
 model Certification {
   id                String            @id @default(uuid())
   canonicalCode     String?           @unique
@@ -69,6 +87,8 @@ model Certification {
   sources           CertificationSource[]
   externalLinks     CertificationExternalLink[]
   recommendationHints CertificationRecommendationHint[]
+  bookmarks         UserBookmark[]
+  alerts            UserAlert[]
 }
 
 model CertificationSchedule {
@@ -158,4 +178,101 @@ model CertificationRecommendationHint {
   certification     Certification     @relation(fields: [certificationId], references: [id], onDelete: Cascade)
 
   @@index([certificationId])
+}
+
+model User {
+  id        String         @id
+  email     String?        @unique
+  passwordHash String?
+  name      String?
+  displayName String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  bookmarks UserBookmark[]
+  alerts    UserAlert[]
+  profile   UserProfile?
+  roadmaps  UserRoadmap[]
+}
+
+model UserBookmark {
+  id              String        @id @default(uuid())
+  userId          String
+  certificationId String
+  createdAt       DateTime      @default(now())
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, certificationId])
+  @@index([userId])
+  @@index([certificationId])
+}
+
+model UserAlert {
+  id              String        @id @default(uuid())
+  userId          String
+  certificationId String
+  alertType       AlertType
+  channel         AlertChannel
+  leadTimeValue   Int
+  leadTimeUnit    LeadTimeUnit
+  enabled         Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([certificationId])
+}
+
+model UserProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  major           String?
+  targetJob       String?
+  region          String?
+  alertEmail      String?
+  webPushEnabled  Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserRoadmap {
+  id              String            @id @default(uuid())
+  userId          String
+  title           String
+  summary         String
+  major           String?
+  targetJob       String?
+  experienceLevel String?
+  availablePeriod String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  steps           UserRoadmapStep[]
+
+  @@index([userId])
+}
+
+model UserRoadmapStep {
+  id                 String      @id @default(uuid())
+  roadmapId          String
+  position           Int
+  title              String
+  description        String?
+  expectedPeriod     String?
+  certificationNames String[]
+  reasons            String[]
+  warnings           String[]
+
+  roadmap            UserRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@index([roadmapId])
 }
