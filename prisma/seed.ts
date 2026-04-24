@@ -181,6 +181,54 @@ async function seedDemoUser() {
     },
     update: {}
   });
+
+  const alerts = [
+    {
+      id: "alert-demo-electrical-application-open",
+      certificationId: "electrical-engineer",
+      alertType: "APPLICATION_OPEN" as const,
+      channel: "EMAIL" as const,
+      leadTimeValue: 1,
+      leadTimeUnit: "DAY" as const,
+      enabled: true
+    },
+    {
+      id: "alert-demo-electrical-exam-date",
+      certificationId: "electrical-engineer",
+      alertType: "EXAM_DATE" as const,
+      channel: "WEB" as const,
+      leadTimeValue: 3,
+      leadTimeUnit: "DAY" as const,
+      enabled: true
+    },
+    {
+      id: "alert-demo-security-result",
+      certificationId: "information-security-industrial",
+      alertType: "RESULT_ANNOUNCEMENT" as const,
+      channel: "WEB" as const,
+      leadTimeValue: 6,
+      leadTimeUnit: "HOUR" as const,
+      enabled: false
+    }
+  ];
+
+  for (const alert of alerts) {
+    await prisma.userAlert.upsert({
+      where: { id: alert.id },
+      create: {
+        ...alert,
+        userId: DEMO_USER_ID
+      },
+      update: {
+        certificationId: alert.certificationId,
+        alertType: alert.alertType,
+        channel: alert.channel,
+        leadTimeValue: alert.leadTimeValue,
+        leadTimeUnit: alert.leadTimeUnit,
+        enabled: alert.enabled
+      }
+    });
+  }
 }
 
 async function main() {
