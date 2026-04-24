@@ -1,0 +1,163 @@
+import { PrismaClient } from "@prisma/client";
+import { certificationDetailsFixture } from "../src/fixtures/certifications.fixture";
+
+const prisma = new PrismaClient();
+
+function parseDate(value?: string) {
+  return value ? new Date(value) : null;
+}
+
+function parseSyncedAt(value?: string) {
+  return value ? new Date(`${value.replace(" ", "T")}:00+09:00`) : null;
+}
+
+async function recreateChildren(certificationId: string) {
+  await prisma.$transaction([
+    prisma.certificationSchedule.deleteMany({ where: { certificationId } }),
+    prisma.certificationSubject.deleteMany({ where: { certificationId } }),
+    prisma.certificationRequirement.deleteMany({ where: { certificationId } }),
+    prisma.certificationFee.deleteMany({ where: { certificationId } }),
+    prisma.certificationSource.deleteMany({ where: { certificationId } }),
+    prisma.certificationExternalLink.deleteMany({ where: { certificationId } }),
+    prisma.certificationRecommendationHint.deleteMany({ where: { certificationId } })
+  ]);
+}
+
+async function seedCertification() {
+  for (const detail of certificationDetailsFixture) {
+    await prisma.certification.upsert({
+      where: { id: detail.id },
+      create: {
+        id: detail.id,
+        canonicalCode: detail.id,
+        qualificationType: detail.qualificationType,
+        qualificationTypeLabel: detail.qualificationTypeLabel,
+        fieldName: detail.field,
+        nameKo: detail.name,
+        issuerName: detail.issuer,
+        difficulty: detail.difficulty ?? "intermediate",
+        difficultyLabel: detail.difficultyLabel,
+        description: detail.description,
+        passingCriteria: detail.passingCriteria,
+        officialApplyUrl: detail.officialApplyUrl,
+        officialDetailUrl: detail.officialDetailUrl,
+        lastSyncedAt: parseSyncedAt(detail.lastSyncedAt)
+      },
+      update: {
+        canonicalCode: detail.id,
+        qualificationType: detail.qualificationType,
+        qualificationTypeLabel: detail.qualificationTypeLabel,
+        fieldName: detail.field,
+        nameKo: detail.name,
+        issuerName: detail.issuer,
+        difficulty: detail.difficulty ?? "intermediate",
+        difficultyLabel: detail.difficultyLabel,
+        description: detail.description,
+        passingCriteria: detail.passingCriteria,
+        officialApplyUrl: detail.officialApplyUrl,
+        officialDetailUrl: detail.officialDetailUrl,
+        lastSyncedAt: parseSyncedAt(detail.lastSyncedAt),
+        isActive: true
+      }
+    });
+
+    await recreateChildren(detail.id);
+
+    if (detail.schedules.length > 0) {
+      await prisma.certificationSchedule.createMany({
+        data: detail.schedules.map((schedule, index) => ({
+          id: schedule.id,
+          certificationId: detail.id,
+          roundLabel: schedule.roundLabel,
+          applicationStartAt: parseDate(schedule.applicationStartAt),
+          applicationEndAt: parseDate(schedule.applicationEndAt),
+          examStartAt: parseDate(schedule.examStartAt),
+          resultAnnounceAt: parseDate(schedule.resultAnnounceAt),
+          status: schedule.status,
+          statusLabel: schedule.statusLabel,
+          sortOrder: index
+        }))
+      });
+    }
+
+    if (detail.examSubjects.length > 0) {
+      await prisma.certificationSubject.createMany({
+        data: detail.examSubjects.map((name, index) => ({
+          id: `${detail.id}-subject-${index + 1}`,
+          certificationId: detail.id,
+          name,
+          sortOrder: index
+        }))
+      });
+    }
+
+    if (detail.qualificationRequirements.length > 0) {
+      await prisma.certificationRequirement.createMany({
+        data: detail.qualificationRequirements.map((label, index) => ({
+          id: `${detail.id}-requirement-${index + 1}`,
+          certificationId: detail.id,
+          label,
+          sortOrder: index
+        }))
+      });
+    }
+
+    if (detail.fees.length > 0) {
+      await prisma.certificationFee.createMany({
+        data: detail.fees.map((fee, index) => ({
+          id: `${detail.id}-fee-${index + 1}`,
+          certificationId: detail.id,
+          label: fee.label,
+          amount: fee.amount,
+          currency: fee.currency,
+          sortOrder: index
+        }))
+      });
+    }
+
+    if (detail.sourceBadges.length > 0) {
+      await prisma.certificationSource.createMany({
+        data: detail.sourceBadges.map((source, index) => ({
+          id: `${detail.id}-source-${index + 1}`,
+          certificationId: detail.id,
+          sourceCode: source.sourceCode,
+          sourceName: source.sourceName,
+          freshness: source.freshness
+        }))
+      });
+    }
+
+    if (detail.externalLinks.length > 0) {
+      await prisma.certificationExternalLink.createMany({
+        data: detail.externalLinks.map((link, index) => ({
+          id: `${detail.id}-link-${index + 1}`,
+          certificationId: detail.id,
+          type: link.type,
+          url: link.url,
+          sortOrder: index
+        }))
+      });
+    }
+
+    if (detail.recommendationHints.length > 0) {
+      await prisma.certificationRecommendationHint.createMany({
+        data: detail.recommendationHints.map((label, index) => ({
+          id: `${detail.id}-hint-${index + 1}`,
+          certificationId: detail.id,
+          label,
+          sortOrder: index
+        }))
+      });
+    }
+  }
+}
+
+seedCertification()
+  .then(async () => {
+    await prisma.$disconnect();
+  })
+  .catch(async (error) => {
+    console.error(error);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
